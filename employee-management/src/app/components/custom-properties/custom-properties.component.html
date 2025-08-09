@@ -1,0 +1,110 @@
+<div class="container mt-4">
+  <div class="card shadow-sm p-4">
+    <h3 class="mb-4"><i class="bi bi-sliders"></i> Manage Employee Properties</h3>
+    
+    <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ errorMessage }}
+      <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+    
+    <form (ngSubmit)="addProperty()" class="row g-3" [class.d-none]="isLoading">
+      <div class="col-md-4">
+        <label class="form-label">Property Name <span class="text-danger">*</span></label>
+        <input [(ngModel)]="property.name" name="name" class="form-control" placeholder="Enter property name" required>
+      </div>
+
+<div class="col-md-4">
+  <label class="form-label">Type</label>
+  <select [(ngModel)]="property.propertyType" name="propertyType" class="form-select">
+    <option [ngValue]="PropertyType.String">String</option>
+    <option [ngValue]="PropertyType.Integer">Integer</option>
+    <option [ngValue]="PropertyType.Date">Date</option>
+    <option [ngValue]="PropertyType.Dropdown">Dropdown</option>
+  </select>
+</div>
+
+
+      <div class="col-md-2 d-flex align-items-center">
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" [(ngModel)]="property.isRequired" name="isRequired">
+          <label class="form-check-label">Required</label>
+        </div>
+      </div>
+
+      <div *ngIf="property.propertyType === PropertyType.Dropdown" class="col-md-12">
+        <label class="form-label">Dropdown Options</label>
+        <div class="input-group">
+          <input [(ngModel)]="newOption" name="newOption" class="form-control" placeholder="Add option">
+          <button type="button" class="btn btn-outline-secondary" (click)="addOption()">Add</button>
+        </div>
+        <div class="mt-2" *ngIf="property.dropdownOptions && property.dropdownOptions.length > 0">
+          <span *ngFor="let opt of property.dropdownOptions; let i = index" class="badge bg-info me-1 mb-1">
+            {{ opt.value }}
+            <button type="button" class="btn-close btn-close-white ms-1" (click)="removeOption(i)" aria-label="Remove"></button>
+          </span>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+          <i class="bi bi-plus-lg"></i> Add Property
+        </button>
+        <button type="button" class="btn btn-secondary ms-2" (click)="resetForm()">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card shadow-sm p-4 mt-4" [class.d-none]="isLoading">
+    <h4 class="mb-3">Current Properties</h4>
+    
+    <div *ngIf="properties.length === 0" class="text-center text-muted py-4">
+      <i class="bi bi-inbox display-6"></i>
+      <p class="mt-2">No custom properties defined yet.</p>
+    </div>
+
+    <div *ngIf="properties.length > 0" class="table-responsive">
+      <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Options</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of properties">
+            <td>{{ p.name }}</td>
+            <td>{{ getPropertyTypeText(p.propertyType) }}</td>
+            <td>
+              <span class="badge" [ngClass]="p.isRequired ? 'bg-success' : 'bg-secondary'">
+                {{ p.isRequired ? 'Yes' : 'No' }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="p.propertyType === PropertyType.Dropdown && p.dropdownOptions">
+                <span *ngFor="let opt of p.dropdownOptions" class="badge bg-info me-1">{{ opt.value }}</span>
+              </span>
+              <span *ngIf="p.propertyType !== PropertyType.Dropdown" class="text-muted">-</span>
+            </td>
+            <td>
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteProperty(p.id!)" 
+                      [disabled]="isLoading" title="Delete Property">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

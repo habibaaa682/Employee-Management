@@ -1,0 +1,41 @@
+<div class="container-fluid mt-3">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="text-center">
+        <h1 class="display-4 text-primary">
+          <i class="bi bi-building"></i> Employee Management System
+        </h1>
+        <p class="lead text-muted">Manage employees with custom properties</p>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-lg-6 mb-4">
+      <app-custom-properties (propertiesChange)="updateProperties($event)"></app-custom-properties>
+    </div>
+    <div class="col-lg-6 mb-4">
+      <app-add-employee 
+        [properties]="properties" 
+        (employeeSaved)="onEmployeeSaved($event)">
+      </app-add-employee>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <app-employee-list 
+        [employees]="employees" 
+        [properties]="properties">
+      </app-employee-list>
+    </div>
+  </div>
+  <div class="row mt-5">
+    <div class="col-12">
+      <footer class="text-center text-muted py-3">
+        <small>
+          <i class="bi bi-info-circle"></i>
+          Employee Management System with Dynamic Custom Properties
+        </small>
+      </footer>
+    </div>
+  </div>
+</div>

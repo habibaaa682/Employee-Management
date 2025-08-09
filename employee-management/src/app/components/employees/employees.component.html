@@ -1,0 +1,84 @@
+<div class="container mt-4">
+  <div class="card shadow-sm p-4">
+    <h3 class="mb-4"><i class="bi bi-person-plus-fill"></i> Add Employee</h3>
+    <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill"></i> {{ successMessage }}
+      <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+      <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <form (ngSubmit)="submitForm()" class="row g-3" [class.d-none]="isLoading">
+      <div class="col-md-6">
+        <label class="form-label">Employee Code <span class="text-danger">*</span></label>
+        <input [(ngModel)]="employee.code" name="code" class="form-control" 
+               placeholder="Enter employee code" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Employee Name <span class="text-danger">*</span></label>
+        <input [(ngModel)]="employee.name" name="name" class="form-control" 
+               placeholder="Enter employee name" required>
+      </div>
+      <div *ngFor="let prop of properties; let i = index" class="col-md-6">
+        <label class="form-label">
+          {{ prop.name }} 
+          <span *ngIf="prop.isRequired" class="text-danger">*</span>
+        </label>
+                <input *ngIf="prop.propertyType === PropertyType.String" 
+               [(ngModel)]="customPropertyValues[prop.id!]"
+               name="prop_{{ prop.id }}" 
+               class="form-control" 
+               [placeholder]="'Enter ' + prop.name.toLowerCase()"
+               [required]="prop.isRequired">
+
+        <input *ngIf="prop.propertyType === PropertyType.Integer" 
+               type="number" 
+               [(ngModel)]="customPropertyValues[prop.id!]"
+               name="prop_{{ prop.id }}" 
+               class="form-control" 
+               [placeholder]="'Enter ' + prop.name.toLowerCase()"
+               [required]="prop.isRequired">
+        <input *ngIf="prop.propertyType === PropertyType.Date" 
+               type="date" 
+               [(ngModel)]="customPropertyValues[prop.id!]"
+               name="prop_{{ prop.id }}" 
+               class="form-control" 
+               [required]="prop.isRequired">
+        <select *ngIf="prop.propertyType === PropertyType.Dropdown" 
+                [(ngModel)]="customPropertyValues[prop.id!]"
+                name="prop_{{ prop.id }}" 
+                class="form-select" 
+                [required]="prop.isRequired">
+          <option *ngFor="let opt of prop.dropdownOptions" [value]="opt.value">
+            {{ opt.value }}
+          </option>
+        </select>
+      </div>
+      <div *ngIf="properties.length === 0" class="col-12">
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i>
+          No custom properties have been defined yet. You can add custom properties using the "Manage Employee Properties" section above.
+        </div>
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-success" [disabled]="isLoading">
+          <i class="bi bi-check-circle"></i> 
+          <span *ngIf="!isLoading">Save Employee</span>
+          <span *ngIf="isLoading">Saving...</span>
+        </button>
+        <button type="button" class="btn btn-secondary ms-2" (click)="resetForm()" [disabled]="isLoading">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset Form
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

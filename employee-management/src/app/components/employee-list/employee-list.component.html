@@ -1,0 +1,110 @@
+<div class="container mt-4">
+  <div class="card shadow-sm p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3><i class="bi bi-people-fill"></i> Employee List</h3>
+      <button class="btn btn-outline-primary" (click)="refreshEmployeeList()" [disabled]="isLoading">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+      <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+    </div>
+    <div *ngIf="isLoading" class="text-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+    <div *ngIf="!isLoading && employees.length === 0" class="text-center text-muted py-5">
+      <i class="bi bi-person-x display-6"></i>
+      <p class="mt-3">No employees found.</p>
+      <p class="text-sm">Add some employees using the form above.</p>
+    </div>
+    <div *ngIf="!isLoading && employees.length > 0" class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Employee Code</th>
+            <th>Employee Name</th>
+            <th *ngFor="let prop of properties">
+              {{ prop.name }}
+              <span *ngIf="prop.isRequired" class="text-warning" title="Required field">*</span>
+            </th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let emp of employees">
+            <td>
+              <strong>{{ emp.code }}</strong>
+            </td>
+            <td>{{ emp.name }}</td>
+            <td *ngFor="let prop of properties">
+              <ng-container *ngIf="editingEmployeeId !== emp.id; else editCell">
+                <span [attr.title]="getEmployeePropertyValue(emp, prop.id!)">
+                  {{ getEmployeePropertyValue(emp, prop.id!) }}
+                </span>
+              </ng-container>
+              <ng-template #editCell>
+                <input *ngIf="prop.propertyType === PropertyType.String" 
+                       [(ngModel)]="editedPropertyValues[prop.id!]"
+                       class="form-control form-control-sm">
+                <input *ngIf="prop.propertyType === PropertyType.Integer" 
+                       type="number"
+                       [(ngModel)]="editedPropertyValues[prop.id!]"
+                       class="form-control form-control-sm">
+                <input *ngIf="prop.propertyType === PropertyType.Date" 
+                       type="date"
+                       [(ngModel)]="editedPropertyValues[prop.id!]"
+                       class="form-control form-control-sm">
+                <select *ngIf="prop.propertyType === PropertyType.Dropdown"
+                        [(ngModel)]="editedPropertyValues[prop.id!]"
+                        class="form-select form-select-sm">
+                  <option value="">Select {{ prop.name }}</option>
+                  <option *ngFor="let opt of prop.dropdownOptions" [value]="opt.value">{{ opt.value }}</option>
+                </select>
+              </ng-template>
+            </td>
+            <td>
+              <ng-container *ngIf="editingEmployeeId !== emp.id; else editingActions">
+                <button class="btn btn-sm btn-outline-primary me-2" 
+                        (click)="startEdit(emp)" 
+                        [disabled]="isLoading"
+                        title="Edit Employee">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" 
+                        (click)="deleteEmployee(emp.id!)" 
+                        [disabled]="isLoading" 
+                        title="Delete Employee">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </ng-container>
+              <ng-template #editingActions>
+                <button class="btn btn-sm btn-success me-2" 
+                        (click)="saveEdit(emp.id!)" 
+                        [disabled]="isLoading"
+                        title="Save">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn btn-sm btn-secondary" 
+                        (click)="cancelEdit()" 
+                        [disabled]="isLoading"
+                        title="Cancel">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div *ngIf="!isLoading && employees.length > 0" class="mt-3">
+      <small class="text-muted">
+        <i class="bi bi-info-circle"></i>
+        Total Employees: {{ employees.length }} | 
+        Custom Properties: {{ properties.length }}
+      </small>
+    </div>
+  </div>
+</div>
