@@ -8,6 +8,7 @@ namespace Employee_Management.Services
     {
         Task<CustomProperty> CreateProperty(CustomProperty property);
         Task<List<CustomProperty>> GetAllProperties();
+        Task<bool> DeleteProperty(int propertyId);
     }
     public class PropertyService: IPropertyService
     {
@@ -27,7 +28,36 @@ namespace Employee_Management.Services
 
         public async Task<List<CustomProperty>> GetAllProperties()
         {
-            return await _context.CustomProperties.ToListAsync();
+            return await _context.CustomProperties
+                .Include(cp => cp.DropdownOptions)
+                .ToListAsync();
+        }
+
+        public async Task<bool> DeleteProperty(int propertyId)
+        {
+            var property = await _context.CustomProperties
+                .Include(cp => cp.DropdownOptions)
+                .Include(cp => cp.EmployeeValues)
+                .FirstOrDefaultAsync(cp => cp.CustomPropertyId == propertyId);
+
+            if (property == null)
+            {
+                return false;
+            }
+
+            if (property.EmployeeValues.Any())
+            {
+                _context.EmployeePropertyValues.RemoveRange(property.EmployeeValues);
+            }
+
+            if (property.DropdownOptions.Any())
+            {
+                _context.DropdownOptions.RemoveRange(property.DropdownOptions);
+            }
+
+            _context.CustomProperties.Remove(property);
+            await _context.SaveChangesAsync();
+            return true;
         }
     }
 }
